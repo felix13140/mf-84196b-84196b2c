@@ -5,7 +5,7 @@ const name = fs.readdirSync(inputDir)[0];
 const id = name.slice(0, -3);
 const data = fs.readFileSync(inputDir + "/" + name);
 if (data.length === 0) {
-  fs.writeFileSync(outputDir + "/" + id + ".out", "");
+  fs.writeFileSync(outputDir + "/" + id + ".out", Buffer.alloc(0));
 } else {
   const lines = [];
   let start = 0;
@@ -16,9 +16,9 @@ if (data.length === 0) {
     }
   }
   if (start < data.length) lines.push(data.subarray(start));
-  const parts = [];
+  const chunks = [];
   for (let i = lines.length - 1; i >= 0; i--) {
-    parts.push(lines[i], Buffer.from("\n"));
+    chunks.push(lines[i], Buffer.from([0x0a]));
   }
-  fs.writeFileSync(outputDir + "/" + id + ".out", Buffer.concat(parts));
+  fs.writeFileSync(outputDir + "/" + id + ".out", Buffer.concat(chunks));
 }
